@@ -35,6 +35,7 @@ export const apps = [
     maxDevices: "5 linked (phone + up to 4 companion devices)",
     rateLimiting: "Server-side, closed-source. Behavior-based detection + CAPTCHA challenges. Exact rates unpublished; reports suggest ~10 msgs before limits trigger for new contacts. Spam detection code kept private intentionally.",
     offlineDelivery: "Central servers queue messages. Recipient pulls queued messages on reconnect. Simple, reliable — the server is the store-and-forward node. This is exactly the centralization point.",
+    bootstrap: "Hardcoded Signal server endpoints baked into the client. The app opens a TLS connection straight to chat.signal.org — no discovery step. Censored networks were historically reached via domain fronting / proxy relays. That single entry point is the centralization.",
     pros: [
       "Best-in-class encryption protocol, widely adopted",
       "PQXDH post-quantum key exchange for initial session establishment (deployed Sept 2023)",
@@ -91,6 +92,7 @@ export const apps = [
     maxDevices: "Unlimited (per-device sessions)",
     rateLimiting: "Server-configurable. Synapse defaults: 0.2 msg/sec sustained, burst of 10. Admins can tune per-user, per-room, per-IP. Covers messages, registrations, joins, invites. No protocol-level enforcement — each homeserver sets its own rules.",
     offlineDelivery: "Recipient's homeserver stores messages in the room's event DAG. On reconnect, client syncs via /sync. Room replication across all participating homeservers means the message exists on multiple servers — even if sender's homeserver dies. Very robust, but messages persist on multiple servers (bad for metadata).",
+    bootstrap: "Client connects to its configured homeserver, resolved via .well-known/matrix delegation and DNS SRV records. Server-to-server federation discovers other homeservers the same way. New users pick a homeserver at sign-up — but most default to matrix.org, the de facto entry point.",
     pros: [
       "True federation — choose or run your own homeserver",
       "Rich ecosystem: bridges to Slack, Discord, IRC, Telegram, etc.",
@@ -151,6 +153,7 @@ export const apps = [
     maxDevices: "Multi-device (up to a few linked devices via sync)",
     rateLimiting: "Service node level. Swarm nodes may reject excessive requests but no formal protocol-level rate limiting. Closed groups limited to ~100 members which implicitly caps message fan-out. No published rate numbers.",
     offlineDelivery: "Swarm architecture. Each Session ID is assigned to a swarm of 5–9 Service Nodes. Messages deposited via onion routing into recipient's swarm, stored redundantly for up to 14 days. Recipient polls swarm on reconnect, messages deleted after retrieval. Nodes act as temporary store-and-forward relays.",
+    bootstrap: "Client fetches the Service Node list from hardcoded seed nodes, then resolves each Session ID to its swarm using the on-chain node registry (OXEN/SESSION). Onion-routing paths are built from that node list — there's no central server to dial, but seed nodes are the initial trust anchor.",
     pros: [
       "No phone number or email required — truly anonymous sign-up",
       "Onion routing hides IP addresses from all participants",
@@ -211,6 +214,7 @@ export const apps = [
     maxDevices: "Multiple (up to ~8, each gets independent keys)",
     rateLimiting: "SMP relay level. Relays can enforce per-connection queue rate limits. No published default rates. Self-hosted relays = your own rules. No protocol-level spam protection beyond queue-based isolation (each contact uses separate queue).",
     offlineDelivery: "SMP relay servers hold messages in per-connection queues. Relay chosen by recipient (not sender) stores message until retrieval, then deletes. Relay knows queue ID only, not sender identity. Recipient can self-host relay or use defaults.",
+    bootstrap: "No network-wide discovery at all. Preset SMP relays are bundled (and user-replaceable), but every connection is bootstrapped out-of-band via a one-time invitation link or QR code that names the relay and queue. There is no global network to 'join' — only pairwise links.",
     pros: [
       "No user identifiers whatsoever — revolutionary privacy model",
       "Double Ratchet with post-quantum hybrid encryption",
@@ -274,6 +278,7 @@ export const apps = [
     maxDevices: "1 (no multi-device support)",
     rateLimiting: "None. Direct P2P connections only — no intermediary to enforce limits. Bluetooth/Wi-Fi range and Tor circuit limits provide implicit throughput caps. No spam protection mechanism.",
     offlineDelivery: "Original design requires both online simultaneously. Added mailbox feature: a trusted contact's always-on device (e.g., Raspberry Pi) receives messages on your behalf. Honest acknowledgment that store-and-forward requires something online — but major UX limitation.",
+    bootstrap: "Bootstraps onto Tor via Tor's directory authorities, exposing each user as a hidden service. Contacts are added out-of-band — in-person QR scan or a shared link — with no DHT or directory lookup. On local networks it discovers peers directly over Bluetooth / Wi-Fi, needing no internet at all.",
     pros: [
       "Zero servers — true peer-to-peer architecture",
       "Works without internet via Bluetooth/Wi-Fi mesh",
@@ -335,6 +340,7 @@ export const apps = [
     maxDevices: "Multiple (Waku key sync; no hard cap published)",
     rateLimiting: "No RLN on Status's Waku fleet — RLN is a Waku protocol feature but is not enabled in Status's production deployment. Relay nodes apply basic connection-level controls only. No protocol-level rate enforcement; spam protection relies on application-layer heuristics.",
     offlineDelivery: "Waku Store protocol. Messages propagate through relay network (libp2p GossipSub), Store nodes persist messages. Recipient queries Store nodes on reconnect. SDS (Scalable Data Sync) adds reliability layer — detects gaps, backfills from Store nodes. Store node incentivization still in development (ZK ticket-based payments PoC).",
+    bootstrap: "Connects to the Waku network through hardcoded IFT-operated fleet bootstrap nodes, then expands its peer set via libp2p discovery (discv5 + DNS-based node lists) and GossipSub. Anyone can run additional Waku nodes to join the mesh, but the default fleet nodes are the practical entry point.",
     pros: [
       "Built on Waku — communication layer of the Logos tech stack",
       "Part of Ethereum's original 'Holy Trinity' vision (compute, storage, communication)",
@@ -398,6 +404,7 @@ export const apps = [
     maxDevices: "Multiple (MLS-based; design supports many devices)",
     rateLimiting: "RLN (same as Waku) — ZK proof-based, privacy-preserving. SDK includes rate limit manager backed by SQLite. Configurable per-membership limits. Integrated into Reliable Channel API layer. Designed to be transparent to app developers.",
     offlineDelivery: "Same as Status/Waku: Waku Store protocol + SDS reliability layer. The Chat SDK integrates SDS at the Reliable Channel API level, handling gap detection and backfill transparently. Store node economics still being designed.",
+    bootstrap: "Same Waku bootstrap as Status — discv5 + DNS-list discovery seeded by IFT fleet nodes, then a libp2p GossipSub mesh. The SDK lets developers point at their own nwaku/js-waku nodes. Fleet nodes are used for peer discovery, not message routing.",
     maturity: "MVP in development",
     pros: [
       "External security audit required before Mainnet — internal review + independent audit planned",
@@ -466,6 +473,7 @@ export const apps = [
     maxDevices: "Unlimited (multiple OMEMO device keys per JID)",
     rateLimiting: "Server-configurable. Varies by implementation — ejabberd and Prosody both support rate limiting modules. No protocol-level standard. Typically configured per-connection or per-JID by server admin. No default rates in the XMPP spec itself.",
     offlineDelivery: "Server stores offline messages (XEP-0160), delivers on reconnect. MAM (Message Archive Management, XEP-0313) provides persistent server-side history. Straightforward server-side storage — your server admin holds your messages.",
+    bootstrap: "Client resolves the account's server from the JID via DNS SRV records (_xmpp-client._tcp); server-to-server federation uses _xmpp-server._tcp SRV plus DNS. The entry point is whichever server hosts your JID — chosen at registration. DNS is the discovery layer.",
     pros: [
       "IETF standard — longest-running federated messaging protocol",
       "Massive client/server ecosystem, many choices",
@@ -527,6 +535,7 @@ export const apps = [
     maxDevices: "1 (no multi-device support)",
     rateLimiting: "None formal. DHT protocol has implicit bandwidth limits. No spam protection mechanism at protocol level. Accepting a friend request is the only gate. Once connected, no rate enforcement.",
     offlineDelivery: "No solution. Both peers must be online simultaneously. No store-and-forward in protocol. Client retries when it detects peer's DHT status changes to online. Worst case for offline delivery among all compared apps.",
+    bootstrap: "Joins the DHT through a community-maintained list of bootstrap nodes hardcoded/shipped with each client, then finds peers via Kademlia-style DHT lookups keyed on Tox IDs. Those bootstrap nodes are the only semi-centralized entry point — and a Sybil-attack surface.",
     pros: [
       "Completely serverless — no infrastructure to compromise",
       "No sign-up, no phone, no email — instant start",
@@ -587,6 +596,7 @@ export const apps = [
     maxDevices: "1 (no multi-device support)",
     rateLimiting: "None formal. DAG-based architecture provides some implicit limits (event graph propagation). No protocol-level spam protection. P2P network topology limits throughput naturally. Planned but not implemented.",
     offlineDelivery: "DAG-based event graph provides ~1 day message permanence. When a node joins the network, it syncs the DAG and retrieves missed messages. No infinite storage — messages eventually expire. Better than pure P2P (Tox) but not indefinite.",
+    bootstrap: "Local darkirc daemon dials hardcoded seed nodes that hand back addresses of other peers, then maintains the swarm via P2P gossip. Pluggable transports mean the same bootstrap works over clearnet, Tor, or Nym. Seed nodes are the standard P2P entry point.",
     maturity: "Alpha (Jan 2025 release)",
     pros: [
       "Strongest anonymity claim in the space — messages are fully unlinkable between each other",
@@ -652,6 +662,7 @@ export const apps = [
     maxDevices: "Multiple (MLS-based multi-device)",
     rateLimiting: "Node-level enforcement. Details not fully published. MLS group operations have inherent overhead that limits throughput. Node operators can set policies. No ZK-based or protocol-level spam protection.",
     offlineDelivery: "Node operators store encrypted messages. Recipient retrieves from network on reconnect. Node operators paid (~$5/100K messages) — economic incentive for storage built into protocol from the start.",
+    bootstrap: "SDK connects to the XMTP node network through known node/gateway endpoints; identity is a wallet or DID whose key package is published to the network so anyone can start a conversation. Node operators run the discoverable infrastructure — early distribution is still concentrated.",
     pros: [
       "Quantum-resistant encryption (MLS, audited by same firm as Signal)",
       "Identity-agnostic: wallets, passkeys, social accounts",
@@ -711,6 +722,7 @@ export const apps = [
     maxDevices: "Multiple (IMAP/SMTP-based; each device polls independently)",
     rateLimiting: "Email server rate limits apply. Gmail: ~500 msgs/day, most SMTP servers have per-hour/per-day caps. Autocrypt key exchange adds overhead. Effectively inherits decades of email anti-spam infrastructure (SPF, DKIM, DMARC, greylisting).",
     offlineDelivery: "Email infrastructure. Message sits in recipient's IMAP inbox on their email server. 40+ years of battle-tested store-and-forward. Robust and reliable, but email server sees everything.",
+    bootstrap: "Pure email autoconfiguration — the client discovers IMAP/SMTP servers from the address domain via Thunderbird-style autoconfig, SRV records, and DNS MX. There's no new network to join: it bootstraps onto whatever email infrastructure already routes the user's address.",
     pros: [
       "Works with ANY existing email account — zero new infrastructure",
       "Recipient doesn't need Delta Chat installed (gets regular email)",
@@ -766,6 +778,7 @@ export const apps = [
     userBase: "~500M+ registered accounts, ~200M monthly active users",
     rateLimiting: "Published: 50 requests/sec global per user. Message sending: ~5 msgs/5 sec before rate limiting. Bot endpoints have granular per-route limits. Server admins can set per-channel slowmode (0–6h between messages).",
     offlineDelivery: "Discord cloud stores all messages permanently (until manually deleted). Full history available on reconnect across all devices. No encryption barrier — Discord has access to all stored content.",
+    bootstrap: "Hardcoded REST API endpoints. The client calls Discord's API to fetch a gateway URL, then maintains a single persistent WebSocket to Discord's servers. No discovery and no alternative entry points — a pure walled garden.",
     pros: [
       "Dominant platform for gaming and online communities — massive network effect",
       "Rich feature set: servers, channels, threads, stages, voice rooms, screen share",
@@ -830,6 +843,7 @@ export const apps = [
     maxDevices: "Unlimited (cloud-based sync across all devices)",
     rateLimiting: "Server-side, not fully published. Bot API limits: 30 msg/sec to groups, 1 msg/sec per chat for bots. Forward limit: 5 chats at once for non-premium users to curb viral spread. Account banning for spam behavior.",
     offlineDelivery: "Telegram cloud stores all messages indefinitely (except Secret Chats, which are device-local). Messages sync instantly across all devices on reconnect. Cloud storage is the feature — and the privacy risk.",
+    bootstrap: "Bootstraps from a small set of data-center (DC) IP addresses hardcoded in the client, fetches the current DC/config list from them, then pins to the nearest DC. All routing stays inside Telegram's cloud — the hardcoded DCs are the entry point.",
     pros: [
       "Largest user base of any privacy-adjacent messenger (~900M MAU)",
       "Cloud sync — messages available on any device, any time",
@@ -890,6 +904,7 @@ export const apps = [
     maxDevices: "5 (phone + up to 4 linked companion devices)",
     rateLimiting: "Server-side. Forward limit: max 5 chats at once (reduced from 250 after misinformation concerns). Bot/business API has published rate limits. Account banning for automated or spammy behavior.",
     offlineDelivery: "WhatsApp servers store encrypted messages for offline recipients (up to 30 days). Multi-device syncs via companion device protocol. Cloud backups to Google Drive / iCloud available — historically unencrypted, now optionally E2EE.",
+    bootstrap: "Hardcoded Meta/WhatsApp server endpoints. After phone-number registration the client connects straight to WhatsApp's servers over a single channel; no discovery step and no alternative routes. The server is the sole entry point.",
     pros: [
       "Largest E2EE messenger by volume — ~2B MAU",
       "Signal Protocol provides strong, well-audited message encryption by default",
@@ -953,6 +968,7 @@ export const apps = [
     maxDevices: "Multiple (Threema Web + desktop app)",
     rateLimiting: "Server-side, not published. Centralized infrastructure with standard DDoS and abuse controls. No protocol-level spam protection details disclosed publicly.",
     offlineDelivery: "Swiss servers queue messages for offline recipients. Standard centralized store-and-forward. Messages deleted from server after delivery confirmation.",
+    bootstrap: "Hardcoded Swiss directory and chat-server endpoints baked into the app. The client connects directly to Threema GmbH's infrastructure; Threema IDs are resolved through the central directory server. No discovery, no federation.",
     pros: [
       "No phone number or email required — fully anonymous sign-up",
       "One-time purchase model aligns incentives away from data monetization",
@@ -1014,6 +1030,7 @@ export const apps = [
     maxDevices: "Multiple (up to 5 linked devices per identity)",
     rateLimiting: "Server-side, not published. Standard infrastructure controls. Server only routes ciphertext — cannot inspect content.",
     offlineDelivery: "Encrypted messages queued on Olvid servers until recipient reconnects. Server has no visibility into plaintext or metadata beyond routing ciphertext to the correct cryptographic identity.",
+    bootstrap: "Hardcoded Olvid relay server for ciphertext routing. There is no directory to query — contacts are bootstrapped entirely out-of-band via QR scan or invite link, so the server never learns the social graph at join time.",
     pros: [
       "CSPN certification by ANSSI (French national cybersecurity agency) — rare official certification",
       "Formally verified cryptographic protocol — mathematical proofs of security properties",
@@ -1075,6 +1092,7 @@ export const apps = [
     maxDevices: "8 linked devices",
     rateLimiting: "Server-side, not fully published. Standard infrastructure controls. MLS group operations have inherent computational overhead. Enterprise deployments can configure their own limits.",
     offlineDelivery: "Centralized cloud servers queue messages for offline recipients. Enterprise self-hosted deployments run their own Wire Server instances. Standard store-and-forward on sender's connected server.",
+    bootstrap: "Hardcoded Wire backend for the consumer cloud, or a configured base URL for self-hosted Wire-for-Enterprise. The client authenticates to that single backend and verifies identity through its PKI. No peer discovery or federation.",
     pros: [
       "MLS (RFC 9420) adoption for group encryption — standards-based and well-reviewed",
       "Self-hostable enterprise option — full control for organizations",
@@ -1137,6 +1155,7 @@ export const apps = [
     maxDevices: "Multiple (claimed, unverified)",
     rateLimiting: "Unclear. Relies on Beldex master node network for routing. No published rate limiting details. No independent verification of spam protection claims.",
     offlineDelivery: "Claimed similar to Session: messages stored in master node swarms for a limited period. No independent verification of implementation.",
+    bootstrap: "Reportedly Session-style: seed nodes provide the Beldex master-node list (resolved via the Beldex chain), which maps each BChat ID to a storage swarm. Unverified — the implementation is not independently confirmed.",
     pros: [
       "No phone or email required for sign-up",
       "Claims onion routing for IP privacy",
@@ -1198,6 +1217,7 @@ export const apps = [
     maxDevices: "Unlimited (seed phrase syncs all linked devices)",
     rateLimiting: "None published. P2P architecture provides implicit limits via direct connections. No protocol-level spam protection — contact acceptance is the only gate.",
     offlineDelivery: "No store-and-forward server. Both peers must be online for delivery. Messages are queued locally and delivered when peer reconnects, but there is no server-side buffer.",
+    bootstrap: "Joins the Hyperswarm DHT through Holepunch-operated bootstrap nodes, then finds peers by announcing/looking up a room's discovery key on the DHT and hole-punching a direct connection. Those bootstrap nodes are the lone centralization point.",
     pros: [
       "True serverless P2P — no infrastructure to surveil or shut down",
       "No phone, email, or account required — seed phrase identity only",
@@ -1263,6 +1283,7 @@ export const apps = [
     maxDevices: "Multiple (wallet-based; any device with wallet access)",
     rateLimiting: "Blockchain transaction model provides implicit rate limiting — on-chain operations have gas costs. Off-chain message relay handles throughput. No published spam protection details.",
     offlineDelivery: "River Protocol nodes store messages. On-chain state ensures membership and access control; off-chain relay nodes handle message storage and delivery. Messages retrievable on reconnect via protocol relay.",
+    bootstrap: "Client reads the River Protocol node registry from the Base L2 chain to discover which stream/relay nodes hold a space, then connects to them. The wallet address is the identity; the on-chain registry is the bootstrap directory — relay nodes are currently operated by Towns.",
     pros: [
       "MLS (RFC 9420) for DM encryption — modern standard, post-compromise security",
       "True ownership — community membership NFTs, DAOs can govern their spaces",

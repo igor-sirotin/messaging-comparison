@@ -414,6 +414,7 @@ function DetailModal({ app, onClose }) {
           ["Metadata Protection", app.metadataProtection],
           ["Rate Limiting & Spam Protection", app.rateLimiting],
           ["Offline Message Delivery", app.offlineDelivery],
+          ["Network Bootstrap", app.bootstrap],
         ].filter(([, v]) => v).map(([label, val]) => (
           <div key={label} style={{ marginBottom: "12px", padding: "14px 18px", background: "#14142a", borderRadius: "8px", border: "1px solid #1e1e38" }}>
             <div style={{ color: "#55558a", fontSize: "11px", fontWeight: 600, textTransform: "uppercase", letterSpacing: "1px", marginBottom: "6px" }}>{label}</div>
@@ -537,6 +538,7 @@ function ComparisonTable({ selected }) {
     { key: "metadataProtection", label: "Metadata Protection", tooltip: "Encryption protects message content, but metadata — who you talk to, when, how often, and from where — can reveal as much as the messages themselves. Some apps take extra steps to hide this." },
     { key: "rateLimiting", label: "Rate Limiting", tooltip: "Mechanisms to detect and block spam, abuse, or bulk messaging — such as requiring a phone number, proof-of-work puzzles, or token staking." },
     { key: "offlineDelivery", label: "Offline Delivery", tooltip: "How messages are held and delivered when the recipient's device is offline — typically via server-side storage, with varying retention policies." },
+    { key: "bootstrap", label: "Network Bootstrap", tooltip: "How a fresh install first finds and joins the network — the very first connection. Centralized apps dial hardcoded servers; federated apps resolve servers via DNS; P2P and decentralized networks rely on bootstrap/seed nodes or out-of-band invite links. This first point of contact is often a hidden centralization point." },
     { key: "jurisdiction", label: "Jurisdiction", tooltip: "The country whose laws govern the company. This determines which governments can compel the company to hand over data, respond to warrants, or restrict the service." },
   ];
 
