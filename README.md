@@ -1,6 +1,6 @@
-# Messenger comparison
+# Compare messengers
 
-21 messengers compared on encryption, sign-up, openness and everyday use: https://messaging-comparison.igorsirotin.dev/
+21 messengers compared on encryption, sign-up, openness and everyday use: https://compare-messengers.igorsirotin.dev/
 
 - One table with all answers. Those with a dotted underline open the full sentence.
 - Pick messengers one by one or by type, and say what they must have: those that lack it are shaded and leave the table. The choice is kept in the address, so it can be shared.
@@ -31,8 +31,8 @@ Merging to `main` runs `.github/workflows/ci.yml`, which tests, builds and deplo
 
 Set up once:
 
-1. Settings, Pages: Source "GitHub Actions", custom domain `messaging-comparison.igorsirotin.dev`. Do this before the first merge, or the deploy fails.
-2. DNS: CNAME `messaging-comparison` to `igor-sirotin.github.io`.
+1. Settings, Pages: Source "GitHub Actions", custom domain `compare-messengers.igorsirotin.dev`. Do this before the first merge, or the deploy fails.
+2. DNS: CNAME `compare-messengers` to `igor-sirotin.github.io`.
 3. Turn on "Enforce HTTPS" when the certificate is ready.
 
 ## Credits

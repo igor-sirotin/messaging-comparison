@@ -2,7 +2,7 @@
 
 Static React app that compares messengers. No backend. README.md covers the data format and publishing.
 
-- `npm ci`, `npm test`, `npm run build`. CI runs them on PRs; merging to `main` publishes to https://messaging-comparison.igorsirotin.dev/.
+- `npm ci`, `npm test`, `npm run build`. CI runs them on PRs; merging to `main` publishes to https://compare-messengers.igorsirotin.dev/.
 - Vite, React, plain CSS. No other runtime dependencies, no third-party requests.
 - Tests are `node --test` on `src/data` and `src/lib`, so those files must import in plain Node (no JSX).
 - `vite.config.js` adds the Content-Security-Policy. A new host needs a reason and a CSP change.

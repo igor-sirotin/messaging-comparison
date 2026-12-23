@@ -14,7 +14,7 @@ export default function Layout({ children }) {
             <path className="logo__ink" stroke="none" d="M16 13 H36 A5 5 0 0 1 41 18 V28 A5 5 0 0 1 36 33 H23 L15 40 V33 A5 5 0 0 1 11 28 V18 A5 5 0 0 1 16 13 Z" />
             <path className="logo__ink-line" d="M47 26 H48 A5 5 0 0 1 53 31 V41 A5 5 0 0 1 49 46 V53 L41 46 H29 A5 5 0 0 1 24 41 V39" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          Messenger comparison
+          Compare messengers
         </a>
         <a className="topbar__home" href="https://igorsirotin.dev/projects">igorsirotin.dev</a>
       </header>
