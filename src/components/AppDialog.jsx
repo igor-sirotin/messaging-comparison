@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { CATEGORIES } from '../data/categories.js'
-import { GROUPS } from '../data/features.js'
+import { GROUPS, readText } from '../data/features.js'
 import Logo from './Logo.jsx'
 import Value from './Value.jsx'
 
@@ -39,7 +39,7 @@ export default function AppDialog({ app, onClose }) {
           <button type="button" className="btn" onClick={onClose}>Close</button>
         </header>
 
-        {app.status && <p className="notice">{app.status}</p>}
+        {app.status && <p className="notice">{readText(app.status).full}</p>}
         <p className="dialog__type"><strong>{category.label}.</strong> {category.description}</p>
 
         <div className="lists">

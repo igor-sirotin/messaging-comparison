@@ -2,7 +2,8 @@
  * What the apps are compared on.
  *
  * A `state` feature holds one of STATES, on its own or with a note: 'yes' or ['partial', 'why'].
- * A `text` feature holds a sentence or two.
+ * A `text` feature holds a short answer for the table and the whole one: ['US', 'United States'].
+ * One string is enough when there is nothing to add: 'Free'.
  * `rated: false` marks properties that describe a design and are neither good nor bad.
  */
 export const STATES = {
@@ -82,6 +83,12 @@ export const GROUPS = [
 
 export const FEATURES = GROUPS.flatMap(group => group.features)
 export const STATE_FEATURES = FEATURES.filter(feature => feature.type === 'state')
+
+/** 'Free' and ['Free', 'Free. Hosted servers are paid.'] both become { short, full }. */
+export function readText(value) {
+  const [short, full = short] = [value].flat()
+  return { short, full }
+}
 
 /** 'yes' and ['partial', 'why'] both become { state, note, label, rating }. */
 export function readState(app, feature) {

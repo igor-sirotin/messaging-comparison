@@ -1,14 +1,13 @@
 import { readState, STATE_FEATURES } from '../data/features.js'
 
-/** Apps of one type that answer every needed feature with a plain yes. */
-export function filterApps(apps, { type, need }) {
+const ENOUGH = ['yes', 'partial']
+
+/** The picked apps, or all of them when none is picked, that have every needed feature at least partly. */
+export function filterApps(apps, { apps: picked, need }) {
   const needed = STATE_FEATURES.filter(feature => need.includes(feature.id))
   return apps.filter(app =>
-    (type === 'all' || app.category === type) &&
-    needed.every(feature => readState(app, feature).state === 'yes'))
+    (picked.length === 0 || picked.includes(app.id)) &&
+    needed.every(feature => ENOUGH.includes(readState(app, feature).state)))
 }
 
-/** True when the apps do not all give the same answer. A note alone is not a different answer. */
-export function differs(apps, feature) {
-  return new Set(apps.map(app => [app[feature.id]].flat()[0])).size > 1
-}
+export const toggle = (list, id) => (list.includes(id) ? list.filter(other => other !== id) : [...list, id])

@@ -1,4 +1,5 @@
 import { apps } from '../data/apps.js'
+import { FEATURES } from '../data/features.js'
 
 const oldestCheck = apps.map(app => app.checked).sort()[0]
 const REPO = 'https://github.com/igor-sirotin/messaging-comparison'
@@ -21,8 +22,8 @@ export default function Layout({ children }) {
       <main>
         <header className="masthead">
           <div className="label">Private messaging</div>
-          <h1>Who can read your messages</h1>
-          <p>{apps.length} messengers compared on encryption, sign-up, openness and everyday use. Each entry lists its sources.</p>
+          <h1>How private is your messenger</h1>
+          <p>{apps.length} messengers, {FEATURES.length} questions on encryption, sign-up, openness and everyday use. Each entry lists its sources.</p>
         </header>
         {children}
       </main>

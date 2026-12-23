@@ -2,8 +2,8 @@
 
 21 messengers compared on encryption, sign-up, openness and everyday use: https://messaging-comparison.igorsirotin.dev/
 
-- "All apps": one table with filters by type and by what an app must have.
-- "Compare": up to six apps side by side. The choice is kept in the address, so it can be shared.
+- One table with all answers. Those with a dotted underline open the full sentence.
+- Pick messengers one by one or by type, or keep only those that have what you need. The choice is kept in the address, so it can be shared.
 - Details of each app, with its sources and the date they were checked.
 
 ## Develop
@@ -21,6 +21,7 @@ React and Vite, plain CSS, no other runtime dependencies. No analytics, cookies 
 
 - `src/data/apps.js` has one entry per app, `src/data/features.js` the questions they answer.
 - An answer is `yes`, `partial`, `planned`, `no`, `unknown` or `na`. All but `yes` and `no` need a note that explains them.
+- Other answers are a short form for the table and the whole sentence: `['US', 'United States']`.
 - "No" for an audit means that I found none published.
 - To correct something, open an issue or a pull request with a link to a source.
 

@@ -3,10 +3,20 @@ import { existsSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
 import { apps } from '../src/data/apps.js'
 import { CATEGORIES } from '../src/data/categories.js'
-import { FEATURES, NEEDS_NOTE, readState, STATES } from '../src/data/features.js'
+import { FEATURES, NEEDS_NOTE, readState, readText, STATES } from '../src/data/features.js'
 
 const OTHER_FIELDS = ['id', 'name', 'logo', 'category', 'checked', 'status', 'tagline', 'pros', 'cons', 'centralPoints', 'sources']
+/** Longer than this does not fit a column of the table. */
+const SHORT = 20
+
 const isText = value => typeof value === 'string' && value.trim() === value && value !== ''
+
+function checkText(value, name) {
+  const { short, full } = readText(value)
+  assert.ok(isText(short) && short.length <= SHORT, `${name}: ${short}`)
+  assert.ok(isText(full), name)
+  if (Array.isArray(value)) assert.ok(value.length === 2 && short !== full, `${name} repeats itself`)
+}
 
 test('ids are unique and safe in an address', () => {
   assert.equal(new Set(apps.map(app => app.id)).size, apps.length)
@@ -16,14 +26,14 @@ test('ids are unique and safe in an address', () => {
 for (const app of apps) {
   test(`${app.name} is complete`, () => {
     for (const key of ['name', 'tagline']) assert.ok(isText(app[key]), key)
-    if ('status' in app) assert.ok(isText(app.status), 'status')
+    if ('status' in app) checkText(app.status, 'status')
     assert.ok(CATEGORIES.some(({ id }) => id === app.category), 'category')
     assert.match(app.checked, /^\d{4}-\d{2}-\d{2}$/)
     assert.ok(!Number.isNaN(Date.parse(app.checked)))
 
     for (const feature of FEATURES) {
       if (feature.type === 'text') {
-        assert.ok(isText(app[feature.id]), feature.id)
+        checkText(app[feature.id], feature.id)
         continue
       }
       const [state, note, ...rest] = [app[feature.id]].flat()
