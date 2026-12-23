@@ -1,34 +1,40 @@
-# Messaging App Comparison
+# Compare messengers
 
-An interactive React app for comparing secure messaging apps across key privacy, security, and usability dimensions.
+21 messengers compared on encryption, sign-up, openness and everyday use: https://compare-messengers.igorsirotin.dev/
 
-## What it covers
+- One table with all answers. Those with a dotted underline open the full sentence.
+- Pick messengers one by one or by type, and say what they must have: those that lack it are shaded and leave the table. The choice is kept in the address, so it can be shared.
+- Details of each app, with its sources and the date they were checked.
 
-Compares apps including Signal, Matrix/Element, Session, and others across:
+## Develop
 
-- **Encryption** — protocol, E2E, Perfect Forward Secrecy, post-compromise security, quantum resistance
-- **Architecture** — centralized, federated, decentralized, P2P
-- **Privacy** — metadata protection, anonymous signup, phone number requirement, jurisdiction
-- **Usability** — group size limits, voice/video, multi-device, platforms
-- **Operations** — self-hostable, rate limiting behavior, audit status, user base
-
-## Getting started
-
-```bash
-npm install
-npm run dev
+```sh
+npm ci
+npm run dev      # http://localhost:5173
+npm test         # data and logic
+npm run build    # static site in dist/
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+React and Vite, plain CSS, no other runtime dependencies. No analytics, cookies or third-party requests.
 
-## Stack
+## Data
 
-- React 18
-- Vite
+- `src/data/apps.js` has one entry per app, `src/data/features.js` the questions they answer.
+- An answer is `yes`, `partial`, `planned`, `no`, `unknown` or `na`. All but `yes` and `no` need a note that explains them.
+- Other answers are a short form for the table and the whole sentence: `['US', 'United States']`.
+- "No" for an audit means that I found none published.
+- To correct something, open an issue or a pull request with a link to a source.
 
-## Build
+## Publishing
 
-```bash
-npm run build
-npm run preview
-```
+Merging to `main` runs `.github/workflows/ci.yml`, which tests, builds and deploys `dist/` to GitHub Pages.
+
+Set up once:
+
+1. Settings, Pages: Source "GitHub Actions", custom domain `compare-messengers.igorsirotin.dev`. Do this before the first merge, or the deploy fails.
+2. DNS: CNAME `compare-messengers` to `igor-sirotin.github.io`.
+3. Turn on "Enforce HTTPS" when the certificate is ready.
+
+## Credits
+
+App names and logos belong to their owners and are shown to identify the apps. Fonts: Instrument Serif, Geist and Geist Mono, under the SIL Open Font License (`public/licenses/`).

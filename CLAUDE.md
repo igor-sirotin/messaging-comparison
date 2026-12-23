@@ -1,36 +1,32 @@
-# CLAUDE.md
+# messaging-comparison
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Static React app that compares messengers. No backend. README.md covers the data format and publishing.
 
-## Commands
+- `npm ci`, `npm test`, `npm run build`. CI runs them on PRs; merging to `main` publishes to https://compare-messengers.igorsirotin.dev/.
+- Vite, React, plain CSS. No other runtime dependencies, no third-party requests.
+- Tests are `node --test` on `src/data` and `src/lib`, so those files must import in plain Node (no JSX).
+- `vite.config.js` adds the Content-Security-Policy. A new host needs a reason and a CSP change.
 
-```bash
-npm run dev      # start dev server at http://localhost:5173
-npm run build    # production build
-npm run preview  # preview production build locally
-```
+## Data
 
-No lint or test scripts are configured.
+- Every claim needs a source. Prefer the project's own docs and code, then audits, then news. Marketing pages are not proof of a security property: check the code or an audit.
+- Answers are pairs of a short form for the table (up to 20 characters) and the whole sentence. The short form must not claim more than the sentence; change them together.
+- What cannot be confirmed is `unknown` or says so in the note. Never guess a number.
+- When you re-check an app, update `checked` only after going through all of its fields, and update `sources`.
+- Rate by what an ordinary user gets by default. `yes` with exceptions needs a note; `partial` when the exception matters to many people.
+- `status` is for things a reader must know before choosing the app: shutdowns, maintenance mode, alpha software.
+- Write short plain sentences, first person where needed, no marketing words, no exclamation marks.
+- Logos are local files in `public/logos/`, drawn so that they show on white and on black. The tests fail on unused files.
 
-## Architecture
+## UI
 
-**Tech stack:** React 18 + Vite 5, plain JavaScript, all styling via inline CSS objects (no CSS-in-JS library, no Tailwind, no external stylesheets).
+- One page with one table that holds every answer. It scrolls inside its own box with the column labels and names in place, on phones too. No sentences in cells: a dotted underline marks an answer with more behind it, and a click opens the note. Everything about an app, with sources, is in its details window.
+- Three labelled filter rows. An inverted messenger chip is always a row in the table, so all start inverted. The types are presets that pick chips, not a second filter. "Must have" keeps "Yes" and "Partly" and shades the other chips without changing what is picked.
+- View state (picked apps, must have, open app) is in the URL fragment, see `src/lib/view.js`. Once the site is live, old links must keep working: do not rename app ids or feature ids.
+- App details use the native `<dialog>`. No hover-only information: phones and keyboards have to reach everything.
 
-**Data layer** lives in two files:
-- [src/data/apps.js](src/data/apps.js) — array of ~20 app objects, each with 30+ fields (boolean features, text metadata, `pros`, `cons`, `centralizationPoints`, and a `cellTooltips` map for per-cell hover hints). Boolean feature fields use `true | false | null` (null = N/A) plus sentinel strings like `"partial"` or `"planned"`.
-- [src/data/categories.js](src/data/categories.js) — 6 architecture category definitions (label, hex color, description) used for filtering and consistent color-coding throughout the UI.
+## Design
 
-**UI layer** is almost entirely in [src/App.jsx](src/App.jsx) (~900 lines). All state lives in the root component `DecentralizedMessengerComparison`:
-- `selectedApp` — drives the `DetailModal` overlay
-- `compareList` — apps selected for side-by-side `ComparisonTable`
-- `activeTab` — `"overview"` | `"compare"`
-- `filterCat` — active category filter key
-- `activeTooltip` — currently open tooltip in comparison table
-
-Key internal components (all defined in App.jsx): `AppCard`, `ComparisonTable`, `DetailModal`, `CellTooltip`, `BoolCell`, `FeatureTag`, `FilterPill`.
-
-**Tooltip system:** `CellTooltip` accepts either a plain string or a `{summary, good, bad}` object. `ComparisonTable` contains a hard-coded `architectureTradeoffs` map and a `getTextCellInsight()` function that dynamically generates tooltip content from it plus app-specific data. Tooltip placement (top/bottom) flips based on row index to avoid viewport clipping.
-
-**Column type detection:** `ComparisonTable` inspects cell values across all apps to decide whether a column renders boolean icons or raw text — it checks for `boolean | null | undefined | "partial" | "planned"`.
-
-**App logos** are served from [public/logos/](public/logos/) and referenced via the `logoFiles` map in apps.js; `AppLogo` renders a fallback SVG if the file is missing.
+- Igor Sirotin Design System with its app layer: `--rating-*` colours stand next to a word and only on answers, never on buttons or headings. Properties that are neither good nor bad have `rated: false`. No other colour except the apps' own logos; sentence case.
+- New visual rules go into the design system first, then here. Use the tokens; do not hand-edit `tokens.css`.
+- UI PRs need light and dark screenshots, hosted on the orphan `pr-screenshots` branch.

@@ -1,4 +1,12 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
-ReactDOM.createRoot(document.getElementById('root')).render(<App />)
+import './styles/tokens.css'
+import './styles/base.css'
+import './styles/app.css'
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
