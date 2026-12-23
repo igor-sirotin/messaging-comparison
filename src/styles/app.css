@@ -137,6 +137,8 @@ summary:hover { color: var(--text-primary); }
 .legend dl div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--space-6); }
 .legend dd { margin: 0; color: var(--text-secondary); max-width: var(--measure); }
 
+.select { display: flex; gap: var(--space-4); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
 .select select {
   height: 30px;
   padding: 0 var(--space-5);

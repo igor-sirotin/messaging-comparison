@@ -6,6 +6,24 @@ import { MAX_COMPARED } from '../lib/view.js'
 import Logo from './Logo.jsx'
 import Value from './Value.jsx'
 
+/** A button adds the app: on Windows a closed select changes with every arrow key. */
+function AddApp({ options, onAdd }) {
+  const [choice, setChoice] = useState('')
+  const add = () => {
+    onAdd(choice)
+    setChoice('')
+  }
+  return (
+    <div className="select">
+      <select aria-label="App to add" value={choice} onChange={event => setChoice(event.target.value)}>
+        <option value="" disabled>Choose an app</option>
+        {options.map(app => <option key={app.id} value={app.id}>{app.name}</option>)}
+      </select>
+      <button type="button" className="btn" disabled={!choice} onClick={add}>Add</button>
+    </div>
+  )
+}
+
 export default function Compare({ compared, openApp, toggleCompared }) {
   const [onlyDifferences, setOnlyDifferences] = useState(false)
   const others = apps.filter(app => !compared.includes(app))
@@ -24,13 +42,7 @@ export default function Compare({ compared, openApp, toggleCompared }) {
         </div>
         <div className="actions">
           {compared.length < MAX_COMPARED && (
-            <label className="select">
-              <span className="visually-hidden">Add an app</span>
-              <select value="" onChange={event => toggleCompared(event.target.value)}>
-                <option value="" disabled>Add an app</option>
-                {others.map(app => <option key={app.id} value={app.id}>{app.name}</option>)}
-              </select>
-            </label>
+            <AddApp options={others} onAdd={toggleCompared} />
           )}
           {canFilter && (
             <button

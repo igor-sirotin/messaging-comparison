@@ -9,6 +9,7 @@ const LISTS = [['Good', 'pros'], ['Bad', 'cons'], ['Single points of control', '
 /** The native dialog brings focus handling, Escape and the inert page behind it. */
 export default function AppDialog({ app, onClose }) {
   const dialog = useRef(null)
+  const pressedOutside = useRef(false)
   const category = CATEGORIES.find(({ id }) => id === app.category)
 
   // A layout effect closes the dialog while it is still in the page, which returns the focus.
@@ -24,7 +25,9 @@ export default function AppDialog({ app, onClose }) {
       className="dialog"
       aria-labelledby="app-name"
       onCancel={event => { event.preventDefault(); onClose() }}
-      onClick={event => { if (event.target === dialog.current) onClose() }}
+      // A drag that starts inside, such as selecting text, must not close it.
+      onPointerDown={event => { pressedOutside.current = event.target === dialog.current }}
+      onClick={event => { if (pressedOutside.current && event.target === dialog.current) onClose() }}
     >
       <article className="dialog__body">
         <header className="dialog__head">

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { apps } from '../data/apps.js'
 import { CATEGORIES } from '../data/categories.js'
 import { readState, STATE_FEATURES } from '../data/features.js'
@@ -32,6 +33,7 @@ export default function Overview({ view, change, openApp, toggleCompared }) {
   const group = VIEWS.find(({ id }) => id === view.view)
   const columns = group.features.filter(feature => feature.type === 'state')
   const shown = filterApps(apps, view)
+  const [needsOpen, setNeedsOpen] = useState(view.need.length > 0)
   const toggleNeed = id =>
     change({ need: view.need.includes(id) ? view.need.filter(other => other !== id) : [...view.need, id] })
 
@@ -44,7 +46,7 @@ export default function Overview({ view, change, openApp, toggleCompared }) {
 
       <div className="filters">
         <Segments label="Type" options={TYPES} value={view.type} onChange={type => change({ type })} />
-        <details className="needs" open={view.need.length > 0 || undefined}>
+        <details className="needs" open={needsOpen} onToggle={event => setNeedsOpen(event.currentTarget.open)}>
           <summary>Must have{view.need.length > 0 && ` (${view.need.length})`}</summary>
           <div className="chips" role="group" aria-label="Must have">
             {NEEDS.map(({ id, label }) => (
