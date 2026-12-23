@@ -4,15 +4,21 @@ import { GROUPS, STATE_FEATURES } from '../data/features.js'
 
 /**
  * What the page shows lives in the address after the #, so a comparison can be shared as a link:
- * #compare=signal,wire&app=olvid. Links are typed and edited by people, so anything unknown is dropped.
+ * #tab=compare&compare=signal,wire. Links are typed and edited by people, so anything unknown is dropped.
  */
 
-export const MAX_COMPARED = 4
+export const MAX_COMPARED = 6
+
+export const TABS = [
+  { id: 'apps', label: 'All apps', about: 'Every messenger in one table' },
+  { id: 'compare', label: 'Compare', about: 'The ones you pick, side by side' },
+]
 
 /** Groups that have a table in the overview. */
 export const VIEWS = GROUPS.filter(group => group.features.some(feature => feature.type === 'state'))
 
 export const DEFAULTS = {
+  tab: 'apps',
   type: 'all',
   need: [],
   view: 'encryption',
@@ -29,6 +35,7 @@ const listOf = (value, allowed) => [...new Set(value.split(','))].filter(item =>
 export function parseView(hash) {
   const params = new URLSearchParams(hash.replace(/^#/, ''))
   return {
+    tab: oneOf(params.get('tab'), TABS.map(tab => tab.id), params.has('compare') ? 'compare' : DEFAULTS.tab),
     type: oneOf(params.get('type'), CATEGORIES.map(category => category.id), DEFAULTS.type),
     need: listOf(params.get('need') ?? '', stateIds),
     view: oneOf(params.get('view'), VIEWS.map(group => group.id), DEFAULTS.view),
@@ -37,10 +44,14 @@ export function parseView(hash) {
   }
 }
 
-/** Only what differs from the defaults, so the plain page keeps a plain address. */
+/**
+ * Only what differs from the defaults, so the plain page keeps a plain address. The tab is always
+ * named next to a choice of apps, because a bare #compare=signal,wire opens the comparison.
+ */
 export function formatView(view) {
+  const changed = key => String(view[key]) !== String(DEFAULTS[key])
   const parts = Object.keys(DEFAULTS)
-    .filter(key => String(view[key]) !== String(DEFAULTS[key]))
+    .filter(key => changed(key) || (key === 'tab' && changed('compare')))
     .map(key => `${key}=${view[key] ?? ''}`)
   return parts.length ? `#${parts.join('&')}` : ''
 }

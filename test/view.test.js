@@ -11,21 +11,28 @@ test('a plain address gives the defaults, and the defaults a plain address', () 
 })
 
 test('a view survives the round trip', () => {
-  const view = { type: 'p2p', need: ['pfs', 'noPhone'], view: 'identity', compare: ['wire', 'olvid'], app: 'briar' }
+  const view = { tab: 'compare', type: 'p2p', need: ['pfs', 'noPhone'], view: 'identity', compare: ['wire', 'olvid'], app: 'briar' }
   assert.deepEqual(parseView(formatView(view)), view)
   const nothing = { ...DEFAULTS, compare: [] }
   assert.deepEqual(parseView(formatView(nothing)), nothing)
 })
 
+test('a link with only apps opens the comparison', () => {
+  assert.equal(parseView('#compare=signal,wire').tab, 'compare')
+  const overview = { ...DEFAULTS, compare: ['signal'] }
+  assert.equal(formatView(overview), '#tab=apps&compare=signal')
+  assert.deepEqual(parseView(formatView(overview)), overview)
+})
+
 test('unknown and repeated values are dropped', () => {
-  assert.deepEqual(parseView('#type=x&need=pfs,__proto__,pfs&view=network&app=constructor&compare=signal,nope,signal'), {
-    ...DEFAULTS, need: ['pfs'], compare: ['signal'],
+  assert.deepEqual(parseView('#tab=x&type=x&need=pfs,__proto__,pfs&view=network&app=constructor&compare=signal,nope,signal'), {
+    ...DEFAULTS, tab: 'compare', need: ['pfs'], compare: ['signal'],
   })
   assert.deepEqual(parseView('#%E0%A4%A'), DEFAULTS)
 })
 
-test('no more than four apps are compared', () => {
-  assert.deepEqual(parseView('#compare=signal,wire,olvid,tox,briar').compare, ['signal', 'wire', 'olvid', 'tox'])
+test('no more than six apps are compared', () => {
+  assert.deepEqual(parseView('#compare=signal,wire,olvid,tox,briar,keet,xmpp').compare, ['signal', 'wire', 'olvid', 'tox', 'briar', 'keet'])
 })
 
 test('the filter wants a plain yes', () => {

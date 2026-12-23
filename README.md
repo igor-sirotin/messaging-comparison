@@ -2,8 +2,8 @@
 
 21 messengers compared on encryption, sign-up, openness and everyday use: https://messaging-comparison.igorsirotin.dev/
 
-- Overview table with filters by type and by what an app must have.
-- Up to four apps side by side. The choice is kept in the address, so it can be shared.
+- "All apps": one table with filters by type and by what an app must have.
+- "Compare": up to six apps side by side. The choice is kept in the address, so it can be shared.
 - Details of each app, with its sources and the date they were checked.
 
 ## Develop

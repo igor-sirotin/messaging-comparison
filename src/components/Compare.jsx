@@ -6,27 +6,9 @@ import { MAX_COMPARED } from '../lib/view.js'
 import Logo from './Logo.jsx'
 import Value from './Value.jsx'
 
-/** A button adds the app: on Windows a closed select changes with every arrow key. */
-function AddApp({ options, onAdd }) {
-  const [choice, setChoice] = useState('')
-  const add = () => {
-    onAdd(choice)
-    setChoice('')
-  }
-  return (
-    <div className="select">
-      <select aria-label="App to add" value={choice} onChange={event => setChoice(event.target.value)}>
-        <option value="" disabled>Choose an app</option>
-        {options.map(app => <option key={app.id} value={app.id}>{app.name}</option>)}
-      </select>
-      <button type="button" className="btn" disabled={!choice} onClick={add}>Add</button>
-    </div>
-  )
-}
-
-export default function Compare({ compared, openApp, toggleCompared }) {
+export default function Compare({ compared, openApp, toggleCompared, clear }) {
   const [onlyDifferences, setOnlyDifferences] = useState(false)
-  const others = apps.filter(app => !compared.includes(app))
+  const full = compared.length >= MAX_COMPARED
   const canFilter = compared.length > 1
   const visible = feature => !(canFilter && onlyDifferences) || differs(compared, feature)
   const groups = GROUPS
@@ -34,33 +16,48 @@ export default function Compare({ compared, openApp, toggleCompared }) {
     .filter(group => group.features.length > 0)
 
   return (
-    <section className="section" id="side-by-side" aria-labelledby="compare">
-      <div className="section__head">
-        <div>
-          <h2 id="compare">Side by side</h2>
-          <p>Up to {MAX_COMPARED} apps. The address of this page keeps your choice, so you can share it.</p>
+    <>
+      <div className="picker">
+        <p className="hint" role="status">
+          {full
+            ? `That is the most that fits: ${MAX_COMPARED} apps. Remove one to add another.`
+            : `Pick up to ${MAX_COMPARED} apps. The address of this page keeps your choice, so you can share it.`}
+        </p>
+        <div className="chips" role="group" aria-label="Apps to compare">
+          {apps.map(app => {
+            const picked = compared.includes(app)
+            return (
+              <button
+                key={app.id}
+                type="button"
+                className={picked ? 'btn btn--primary pick' : 'btn pick'}
+                aria-pressed={picked}
+                disabled={full && !picked}
+                onClick={() => toggleCompared(app.id)}
+              >
+                <Logo app={app} size="small" />
+                {app.name}
+              </button>
+            )
+          })}
         </div>
-        <div className="actions">
-          {compared.length < MAX_COMPARED && (
-            <AddApp options={others} onAdd={toggleCompared} />
-          )}
-          {canFilter && (
-            <button
-              type="button"
-              className={onlyDifferences ? 'btn btn--primary' : 'btn'}
-              aria-pressed={onlyDifferences}
-              onClick={() => setOnlyDifferences(!onlyDifferences)}
-            >
-              Only differences
-            </button>
-          )}
-        </div>
+        {compared.length > 0 && (
+          <div className="actions">
+            {canFilter && (
+              <label className="check">
+                <input type="checkbox" checked={onlyDifferences} onChange={() => setOnlyDifferences(!onlyDifferences)} />
+                Only differences
+              </label>
+            )}
+            <button type="button" className="textbutton" onClick={clear}>Remove all</button>
+          </div>
+        )}
       </div>
 
       {compared.length === 0 ? (
-        <p className="empty">Nothing to compare yet. Add an app here or tick one in the table above.</p>
+        <p className="empty">Nothing to compare yet. Pick an app above.</p>
       ) : (
-        <table className={`table sides sides--${compared.length}`}>
+        <table className="table sides">
           <caption className="visually-hidden">Side by side</caption>
           <thead>
             <tr>
@@ -72,11 +69,18 @@ export default function Compare({ compared, openApp, toggleCompared }) {
                     <button type="button" className="app__name" aria-haspopup="dialog" onClick={() => openApp(app.id)}>{app.name}</button>
                     <button type="button" className="textbutton" aria-label={`Remove ${app.name}`} onClick={() => toggleCompared(app.id)}>Remove</button>
                   </div>
-                  {app.status && <p className="sides__status">{app.status}</p>}
                 </th>
               ))}
             </tr>
           </thead>
+          {compared.some(app => app.status) && (
+            <tbody>
+              <tr>
+                <th scope="row">Know before you choose</th>
+                {compared.map(app => <td key={app.id} data-label={app.name}>{app.status}</td>)}
+              </tr>
+            </tbody>
+          )}
           {groups.map(group => (
             <tbody key={group.id}>
               <tr className="sides__group">
@@ -94,6 +98,6 @@ export default function Compare({ compared, openApp, toggleCompared }) {
           ))}
         </table>
       )}
-    </section>
+    </>
   )
 }

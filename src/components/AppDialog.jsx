@@ -31,7 +31,7 @@ export default function AppDialog({ app, onClose }) {
     >
       <article className="dialog__body">
         <header className="dialog__head">
-          <Logo app={app} large />
+          <Logo app={app} size="large" />
           <div>
             <h2 id="app-name">{app.name}</h2>
             <p>{app.tagline}</p>

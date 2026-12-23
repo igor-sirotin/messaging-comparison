@@ -19,11 +19,12 @@ Static React app that compares messengers. No backend. README.md covers the data
 
 ## UI
 
-- View state (filters, columns, compared apps, open app) is in the URL fragment, see `src/lib/view.js`. Old links must keep working: do not rename app ids or feature ids.
+- Two tabs, "All apps" and "Compare", show one at a time. The page is as wide as the window: from 1440px the overview shows every column, below that one group at a time, and up to 860px tables become blocks.
+- View state (tab, filters, columns, compared apps, open app) is in the URL fragment, see `src/lib/view.js`. Old links must keep working: do not rename app ids or feature ids.
 - App details use the native `<dialog>`. No hover-only information: phones and keyboards have to reach everything.
 
 ## Design
 
-- Igor Sirotin Design System with its app layer: `--rating-*` colours stand next to a word and only on answers, never on buttons or headings. Properties that are neither good nor bad have `rated: false`. No other colour; logos are gray; sentence case.
+- Igor Sirotin Design System with its app layer: `--rating-*` colours stand next to a word and only on answers, never on buttons or headings. Properties that are neither good nor bad have `rated: false`. No other colour except the apps' own logos; sentence case.
 - New visual rules go into the design system first, then here. Use the tokens; do not hand-edit `tokens.css`.
 - UI PRs need light and dark screenshots, hosted on the orphan `pr-screenshots` branch.
