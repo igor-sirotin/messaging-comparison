@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { formatView, parseView } from './view.js'
 
 const address = view => `${location.pathname}${location.search}${formatView(view)}`
@@ -7,8 +7,14 @@ const address = view => `${location.pathname}${location.search}${formatView(view
 export function useView() {
   const [view, setView] = useState(() => parseView(location.hash))
 
+  // Going back takes a moment. A second close in that time would leave the page.
+  const goingBack = useRef(false)
+
   useEffect(() => {
-    const read = () => setView(parseView(location.hash))
+    const read = () => {
+      goingBack.current = false
+      setView(parseView(location.hash))
+    }
     addEventListener('popstate', read)
     return () => removeEventListener('popstate', read)
   }, [])
@@ -26,8 +32,13 @@ export function useView() {
   }, [])
 
   const closeApp = useCallback(() => {
-    if (history.state?.opened) history.back()
-    else change({ app: null })
+    if (goingBack.current) return
+    if (history.state?.opened) {
+      goingBack.current = true
+      history.back()
+    } else {
+      change({ app: null })
+    }
   }, [change])
 
   return { view, change, openApp, closeApp }

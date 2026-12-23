@@ -5,7 +5,7 @@ import { CATEGORIES } from '../src/data/categories.js'
 import { readState, readText } from '../src/data/features.js'
 import { filterApps, toggle } from '../src/lib/filter.js'
 import { PRESETS, presetOf } from '../src/lib/presets.js'
-import { DEFAULTS, formatView, parseView } from '../src/lib/view.js'
+import { APP_IDS, DEFAULTS, formatView, parseView } from '../src/lib/view.js'
 
 test('a plain address gives the defaults, and the defaults a plain address', () => {
   assert.deepEqual(parseView(''), DEFAULTS)
@@ -13,8 +13,8 @@ test('a plain address gives the defaults, and the defaults a plain address', () 
 })
 
 test('a view survives the round trip', () => {
-  const view = { apps: ['wire', 'olvid'], need: ['pfs', 'noPhone'], app: 'briar' }
-  assert.equal(formatView(view), '#apps=wire,olvid&need=pfs,noPhone&app=briar')
+  const view = { apps: ['olvid', 'wire'], need: ['pfs', 'noPhone'], app: 'briar' }
+  assert.equal(formatView(view), '#apps=olvid,wire&need=pfs,noPhone&app=briar')
   assert.deepEqual(parseView(formatView(view)), view)
 })
 
@@ -25,14 +25,29 @@ test('unknown and repeated values are dropped', () => {
   assert.deepEqual(parseView('#%E0%A4%A'), DEFAULTS)
 })
 
-test('no picked app shows all, picked ones only themselves', () => {
+test('an address can pick no app, but a broken one shows all', () => {
+  const none = { ...DEFAULTS, apps: [] }
+  assert.equal(formatView(none), '#apps=')
+  assert.deepEqual(parseView('#apps='), none)
+  assert.deepEqual(parseView('#apps=nope'), DEFAULTS)
+})
+
+test('the table has the picked apps, in the order of the page', () => {
   assert.equal(filterApps(apps, DEFAULTS).length, apps.length)
   assert.deepEqual(filterApps(apps, { apps: ['wire', 'signal'], need: [] }).map(app => app.id), ['signal', 'wire'])
+  assert.deepEqual(filterApps(apps, { apps: [], need: [] }), [])
+})
+
+test('taking an app out and back in gives the plain address again', () => {
+  const without = toggle(APP_IDS, APP_IDS, 'whatsapp')
+  assert.equal(without.length, apps.length - 1)
+  assert.ok(!without.includes('whatsapp'))
+  assert.equal(formatView({ ...DEFAULTS, apps: toggle(APP_IDS, without, 'whatsapp') }), '')
 })
 
 test('must have keeps yes and partly, and nothing else', () => {
   for (const id of ['pq', 'e2ee', 'pfs']) {
-    const found = filterApps(apps, { apps: [], need: [id] })
+    const found = filterApps(apps, { apps: APP_IDS, need: [id] })
     const states = list => new Set(list.map(app => readState(app, { id }).state))
     assert.deepEqual([...states(found)].sort(), ['partial', 'yes'], id)
     const dropped = states(apps.filter(app => !found.includes(app)))
@@ -46,13 +61,14 @@ test('several needs and a pick apply together', () => {
 })
 
 test('a type is a preset of the picked apps', () => {
-  assert.equal(presetOf([]).id, 'all')
+  assert.equal(presetOf(DEFAULTS.apps).id, 'all')
+  assert.equal(presetOf([]).id, 'none')
   for (const { id } of CATEGORIES) {
     const preset = PRESETS.find(other => other.id === id)
     assert.ok(preset.apps.length > 0, id)
     assert.ok(preset.apps.every(app => apps.find(other => other.id === app).category === id), id)
     assert.equal(presetOf([...preset.apps].reverse()), preset)
-    assert.equal(presetOf(toggle(preset.apps, preset.apps[0]))?.id === id, false)
+    assert.equal(presetOf(preset.apps.slice(1)) === preset, false)
   }
 })
 

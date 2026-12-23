@@ -208,7 +208,7 @@ export const apps = [
     checked: '2026-12-23',
     tagline: 'Communities and voice rooms. Calls are end-to-end encrypted, text is not.',
 
-    e2ee: ['partial', 'Voice and video calls since March 2026, except stage channels. Text is readable by Discord, with no plan to change that.'],
+    e2ee: ['no', 'Text is readable by Discord, with no plan to change that. Only voice and video calls are encrypted, since March 2026, except stage channels.'],
     pfs: ['partial', 'In calls only.'],
     pcs: ['partial', 'In calls only.'],
     pq: 'no',

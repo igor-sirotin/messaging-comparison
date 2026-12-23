@@ -1,14 +1,13 @@
 import { apps } from '../data/apps.js'
 import { CATEGORIES } from '../data/categories.js'
 
-/** Each type picks its apps in the selector. "All" picks none, which shows every app. */
+const idsOf = list => list.map(app => app.id)
+
+/** Each preset picks its apps in the selector. */
 export const PRESETS = [
-  { id: 'all', label: 'All', apps: [] },
-  ...CATEGORIES.map(({ id, label }) => ({
-    id,
-    label,
-    apps: apps.filter(app => app.category === id).map(app => app.id),
-  })),
+  { id: 'all', label: 'All', apps: idsOf(apps) },
+  ...CATEGORIES.map(({ id, label }) => ({ id, label, apps: idsOf(apps.filter(app => app.category === id)) })),
+  { id: 'none', label: 'None', apps: [] },
 ]
 
 /** The preset that picks exactly these apps, in any order. */

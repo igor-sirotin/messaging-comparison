@@ -21,7 +21,7 @@ Static React app that compares messengers. No backend. README.md covers the data
 ## UI
 
 - One page with one table that holds every answer. It scrolls inside its own box with the column labels and names in place, on phones too. No sentences in cells: a dotted underline marks an answer with more behind it, and a click opens the note. Everything about an app, with sources, is in its details window.
-- The messenger chips decide what is shown; none picked shows all. The types are presets that pick chips, not a second filter. "Must have" keeps "Yes" and "Partly".
+- Three labelled filter rows. An inverted messenger chip is always a row in the table, so all start inverted. The types are presets that pick chips, not a second filter. "Must have" keeps "Yes" and "Partly" and shades the other chips without changing what is picked.
 - View state (picked apps, must have, open app) is in the URL fragment, see `src/lib/view.js`. Once the site is live, old links must keep working: do not rename app ids or feature ids.
 - App details use the native `<dialog>`. No hover-only information: phones and keyboards have to reach everything.
 

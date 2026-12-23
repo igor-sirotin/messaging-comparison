@@ -16,7 +16,7 @@ export default function App() {
       <Controls view={view} change={change} count={shown.length} />
       {shown.length > 0
         ? <Table apps={shown} openApp={openApp} />
-        : <p className="empty">None of these messengers has all of that.</p>}
+        : <p className="empty">{view.apps.length > 0 ? 'None of the picked messengers has all of that.' : 'Pick a messenger above.'}</p>}
       {opened && <AppDialog key={opened.id} app={opened} onClose={closeApp} />}
     </Layout>
   )

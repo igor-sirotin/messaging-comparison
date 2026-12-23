@@ -1,27 +1,37 @@
 import { apps } from '../data/apps.js'
 import { STATE_FEATURES } from '../data/features.js'
 
+export const APP_IDS = apps.map(app => app.id)
+export const NEED_IDS = STATE_FEATURES.map(feature => feature.id)
+
 /**
  * What the page shows lives in the address after the #, so a comparison can be shared as a link:
  * #apps=signal,wire&need=pfs. Links are typed and edited by people, so anything unknown is dropped.
  */
 export const DEFAULTS = {
-  apps: [], // the picked ones; none picked shows all
+  apps: APP_IDS, // the picked ones
   need: [],
   app: null, // the one whose details are open
 }
 
-const appIds = apps.map(app => app.id)
-const stateIds = STATE_FEATURES.map(feature => feature.id)
+/** The known ids in a comma-separated value, in the order of the page. */
+function listOf(value, allowed) {
+  const ids = value.split(',')
+  return allowed.filter(id => ids.includes(id))
+}
 
-const listOf = (value, allowed) => [...new Set((value ?? '').split(','))].filter(item => allowed.includes(item))
+/** "apps=" picks none on purpose. A list without a single known app is a broken link and shows all. */
+function readApps(value) {
+  const picked = listOf(value ?? '', APP_IDS)
+  return picked.length > 0 || value === '' ? picked : DEFAULTS.apps
+}
 
 export function parseView(hash) {
   const params = new URLSearchParams(hash.replace(/^#/, ''))
   return {
-    apps: listOf(params.get('apps'), appIds),
-    need: listOf(params.get('need'), stateIds),
-    app: appIds.includes(params.get('app')) ? params.get('app') : DEFAULTS.app,
+    apps: readApps(params.get('apps')),
+    need: listOf(params.get('need') ?? '', NEED_IDS),
+    app: APP_IDS.includes(params.get('app')) ? params.get('app') : DEFAULTS.app,
   }
 }
 
