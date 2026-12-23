@@ -837,7 +837,7 @@ export const apps = [
   {
     id: 'logos-chat',
     name: 'Logos Chat',
-    logo: 'logos-chat.png',
+    logo: 'logos.svg',
     category: 'decentralized',
     checked: '2026-12-23',
     status: ['Pre-release', 'Pre-release. A library for developers, running on a test network.'],

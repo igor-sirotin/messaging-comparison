@@ -84,16 +84,28 @@
   padding-top: var(--space-5);
 }
 .filters__count { display: flex; gap: var(--space-6); align-items: center; margin-left: auto; color: var(--text-secondary); }
-.needs[open] { flex-basis: 100%; order: 1; }
-.needs .chips { padding: var(--space-5) 0 var(--space-4); }
+.needs { padding-top: var(--space-5); }
+.needs .hint { padding-top: var(--space-4); }
 
-summary {
-  width: fit-content;
-  font: var(--type-small);
+/* Opens a row below without moving itself. */
+.disclosure {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border: 0;
+  background: none;
   color: var(--text-secondary);
+  font: var(--type-small);
   cursor: pointer;
 }
-summary:hover { color: var(--text-primary); }
+.disclosure::before {
+  content: '';
+  border-block: 4px solid transparent;
+  border-left: 7px solid currentColor;
+}
+.disclosure[aria-expanded='true']::before { transform: rotate(90deg); }
+.disclosure:hover { color: var(--text-primary); }
 
 /* Table (design system: App layer, Wide comparison tables) ------------------- */
 
@@ -312,7 +324,7 @@ html:has(dialog[open]) { overflow: hidden; }
 
 @media (pointer: coarse) {
   .seg__btn, .btn { padding-block: var(--space-4); }
-  .textbutton, summary { padding-block: var(--space-4); }
+  .textbutton, .disclosure { padding-block: var(--space-4); }
   /* A larger target that moves nothing. */
   .ask { position: relative; }
   .ask::after { content: ''; position: absolute; inset: -8px -4px; }

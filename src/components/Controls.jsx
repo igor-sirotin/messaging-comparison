@@ -41,27 +41,36 @@ export default function Controls({ view, change, count }) {
             </button>
           ))}
         </div>
-        <details className="needs" open={needsOpen} onToggle={event => setNeedsOpen(event.currentTarget.open)}>
-          <summary>Must have{view.need.length > 0 && ` (${view.need.length})`}</summary>
-          <div className="chips" role="group" aria-label="Must have">
-            {STATE_FEATURES.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                className={view.need.includes(id) ? 'btn btn--primary' : 'btn'}
-                aria-pressed={view.need.includes(id)}
-                onClick={() => change({ need: toggle(view.need, id) })}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <p className="hint">Messengers that answer "Yes" or "Partly" stay in the table.</p>
-        </details>
+        <button
+          type="button"
+          className="disclosure"
+          aria-expanded={needsOpen}
+          aria-controls="needs"
+          onClick={() => setNeedsOpen(!needsOpen)}
+        >
+          Must have{view.need.length > 0 && ` (${view.need.length})`}
+        </button>
         <div className="filters__count">
           {isFiltered && <button type="button" className="textbutton" onClick={() => change({ apps: [], need: [] })}>Show all</button>}
           <p className="mono" role="status">{count} of {apps.length}</p>
         </div>
+      </div>
+
+      <div id="needs" className="needs" hidden={!needsOpen}>
+        <div className="chips" role="group" aria-label="Must have">
+          {STATE_FEATURES.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              className={view.need.includes(id) ? 'btn btn--primary' : 'btn'}
+              aria-pressed={view.need.includes(id)}
+              onClick={() => change({ need: toggle(view.need, id) })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <p className="hint">Messengers that answer "Yes" or "Partly" stay in the table.</p>
       </div>
     </div>
   )
