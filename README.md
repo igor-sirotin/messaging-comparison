@@ -1,6 +1,6 @@
 # Compare messengers
 
-21 messengers compared on encryption, sign-up, openness and everyday use: https://compare-messengers.igorsirotin.dev/
+Messengers compared on encryption, sign-up, openness and everyday use: https://compare-messengers.igorsirotin.dev/
 
 - One table with all answers. Those with a dotted underline open the full sentence.
 - Pick messengers one by one or by type, and say what they must have: those that lack it are shaded and leave the table. The choice is kept in the address, so it can be shared.
