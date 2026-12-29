@@ -2,6 +2,8 @@
 
 Messengers compared on encryption, sign-up, openness and everyday use: https://compare-messengers.igorsirotin.dev/
 
+![The filters and the first rows of the table](docs/screenshot.png)
+
 - One table with all answers. Those with a dotted underline open the full sentence.
 - Pick messengers one by one or by type, and say what they must have: those that lack it are shaded and leave the table. The choice is kept in the address, so it can be shared.
 - Details of each app, with its sources and the date they were checked.
