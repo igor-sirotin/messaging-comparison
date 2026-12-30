@@ -7,6 +7,10 @@ Static React app that compares messengers. No backend. README.md covers the data
 - Tests are `node --test` on `src/data` and `src/lib`, so those files must import in plain Node (no JSX).
 - `vite.config.js` adds the Content-Security-Policy. A new host needs a reason and a CSP change.
 
+## Privacy policy
+
+- `privacy/index.html` is the app's privacy policy, linked from the footer. When the app starts to store or send something new, update it and its date in the same change.
+
 ## Data
 
 - Every claim needs a source. Prefer the project's own docs and code, then audits, then news. Marketing pages are not proof of a security property: check the code or an audit.
