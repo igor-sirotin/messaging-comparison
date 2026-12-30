@@ -39,6 +39,8 @@ Set up once:
 
 `vercel.json` redirects the old address, messaging-comparison.vercel.app, to the new one. Vercel previews of pull requests are not redirected, so keep the Vercel project.
 
-## Credits
+## License and credits
+
+The code and the comparison data are under the [Apache License 2.0](LICENSE).
 
 App names and logos belong to their owners and are shown to identify the apps. Fonts: Instrument Serif, Geist and Geist Mono, under the SIL Open Font License (`public/licenses/`).
