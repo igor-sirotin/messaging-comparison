@@ -43,4 +43,4 @@ Set up once:
 
 The code and the comparison data are under the [Apache License 2.0](LICENSE).
 
-App names and logos belong to their owners and are shown to identify the apps. Fonts: Instrument Serif, Geist and Geist Mono, under the SIL Open Font License (`public/licenses/`).
+App names and logos belong to their owners and are shown to identify the apps. I'm a Core Contributor to Logos and Status, which make some of the apps compared here. Fonts: Instrument Serif, Geist and Geist Mono, under the SIL Open Font License (`public/licenses/`).

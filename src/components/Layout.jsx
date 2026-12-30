@@ -33,7 +33,10 @@ export default function Layout({ children }) {
           Checked against public sources on <span className="mono">{oldestCheck}</span>. Apps change, so look at the
           sources before you rely on one. Names and logos belong to their owners.
         </p>
-        <p><a href={REPO}>Source on GitHub</a> · <a href={`${REPO}/issues`}>Report a mistake</a></p>
+        <p>
+          I'm a Core Contributor to Logos and Status, which make some of the apps compared here.
+        </p>
+        <p><a href={REPO}>Source on GitHub</a> · <a href={`${REPO}/issues`}>Report a mistake</a> · <a href="https://igorsirotin.dev/privacy/">Privacy</a></p>
       </footer>
     </div>
   )
