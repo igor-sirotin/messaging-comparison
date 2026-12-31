@@ -36,7 +36,7 @@ export default function Layout({ children }) {
         <p>
           I'm a Core Contributor to Logos and Status, which make some of the apps compared here.
         </p>
-        <p><a href={REPO}>Source on GitHub</a> · <a href={`${REPO}/issues`}>Report a mistake</a> · <a href="https://igorsirotin.dev/privacy/">Privacy</a></p>
+        <p><a href={REPO}>Source on GitHub</a> · <a href={`${REPO}/issues`}>Report a mistake</a> · <a href="/privacy/">Privacy</a></p>
       </footer>
     </div>
   )
