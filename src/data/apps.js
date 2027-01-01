@@ -426,7 +426,7 @@ export const apps = [
     logo: 'max.svg',
     category: 'centralized',
     checked: '2027-01-01',
-    status: ['EU sanctions', 'The EU sanctioned its makers in July 2026. Apple and Google removed it from their stores.'],
+    status: ['EU sanctions', 'Apple removed it from the App Store in June 2026. The EU sanctioned its makers in July, and Google removed it days later.'],
     tagline: 'Russia\'s state-backed messenger, run by VK, which can read every message.',
 
     e2ee: ['no', 'There is no end-to-end encryption at all. VK\'s servers can read every message.'],
@@ -485,6 +485,7 @@ export const apps = [
       ['InterSecLab: questions and answers', 'https://interseclab.org/max-faq/'],
       ['InterSecLab: full report (PDF)', 'https://interseclab.org/wp-content/uploads/2026/09/The-Max-Messenger_September2026.pdf'],
       ['vc.ru: the report and the reply of MAX (Russian)', 'https://vc.ru/services/3157052-issledovanie-max-peredacha-dannyh-v-vk'],
+      ['Meduza: removed from the App Store', 'https://meduza.io/en/feature/2026/06/04/apple-removes-russia-s-state-backed-messaging-app-max-from-app-store'],
       ['Meduza: sanctions and Google Play', 'https://meduza.io/en/news/2026/07/17/google-play-removes-max-russia-s-kremlin-backed-messenger-and-vkontakte-vk-s-flagship-social-network-three-days-after-the-eu-sanctioned-vk-their-parent-company'],
       ['Carnegie: who controls VK', 'https://carnegieendowment.org/russia-eurasia/politika/2026/08/russia-vk-company-future'],
       ['RB.RU: number of users (Russian)', 'https://rb.ru/news/ezhednevnaya-auditoriya-messendzhera-max-dostigla-90-mln-chelovek-pokazatel-vyros-v-17-raza-za-god/'],
